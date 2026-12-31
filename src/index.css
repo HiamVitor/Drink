@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button, a, input, select {
+    outline-color: #9B111E;
+  }
+
+  .dark button, .dark a, .dark input, .dark select {
+    outline-color: #F2C138;
+  }
+
+  /* Luminous metallic finish for primary bright gold buttons in Modo festa */
+  .dark button[class~="dark:bg-[#F2C138]"]:not(:disabled),
+  .dark a[class~="dark:bg-[#F2C138]"],
+  .dark button[class~="bg-[#F2C138]"]:not(:disabled) {
+    background-image: linear-gradient(135deg, #FFE07A 0%, #F2C138 48%, #D9A016 100%);
+    box-shadow: 0 1px 0 rgba(255, 240, 180, 0.45) inset, 0 4px 16px rgba(242, 193, 56, 0.22);
+  }
+
+  .dark button[class~="dark:bg-[#F2C138]"]:not(:disabled):hover,
+  .dark a[class~="dark:bg-[#F2C138]"]:hover,
+  .dark button[class~="bg-[#F2C138]"]:not(:disabled):hover {
+    background-image: linear-gradient(135deg, #FFE999 0%, #FFD452 50%, #E6AC1B 100%);
+    box-shadow: 0 1px 0 rgba(255, 245, 200, 0.6) inset, 0 6px 20px rgba(242, 193, 56, 0.34);
+  }
+
+  /* Luminous glossy finish for primary Royal Red buttons in Modo dia */
+  html:not(.dark) button[class~="bg-[#9B111E]"]:not(:disabled),
+  html:not(.dark) a[class~="bg-[#9B111E]"] {
+    background-image: linear-gradient(135deg, #BE1B2B 0%, #9B111E 52%, #6E0913 100%);
+    box-shadow: 0 1px 0 rgba(255, 200, 206, 0.35) inset, 0 4px 14px rgba(155, 17, 30, 0.28);
+  }
+
+  html:not(.dark) button[class~="bg-[#9B111E]"]:not(:disabled):hover,
+  html:not(.dark) a[class~="bg-[#9B111E]"]:hover {
+    background-image: linear-gradient(135deg, #CF2233 0%, #AA1422 50%, #7A0B16 100%);
+    box-shadow: 0 1px 0 rgba(255, 215, 220, 0.5) inset, 0 6px 18px rgba(155, 17, 30, 0.38);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Drinks">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A1614" />
+      <stop offset="55%" stop-color="#100F12" />
+      <stop offset="100%" stop-color="#09090C" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE07A" />
+      <stop offset="48%" stop-color="#F2C138" />
+      <stop offset="100%" stop-color="#D9A016" />
+    </linearGradient>
+    <linearGradient id="royalRed" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#C81D2E" />
+      <stop offset="52%" stop-color="#9B111E" />
+      <stop offset="100%" stop-color="#640812" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgGrad)" />
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#goldGrad)" stroke-opacity="0.45" stroke-width="6" />
+  <g transform="translate(86, 86) scale(0.664)">
+    <path
+      d="M160 208 H352 C343 266 300 298 256 298 C212 298 169 266 160 208 Z"
+      fill="url(#royalRed)"
+    />
+    <path
+      d="M140 174 H372 C372 264 314 312 256 312 C198 312 140 264 140 174 Z"
+      fill="none"
+      stroke="#F4F1EA"
+      stroke-width="20"
+      stroke-linejoin="round"
+    />
+    <line x1="140" y1="174" x2="372" y2="174" stroke="url(#goldGrad)" stroke-width="10" stroke-linecap="round" />
+    <line x1="256" y1="312" x2="256" y2="398" stroke="#F4F1EA" stroke-width="20" stroke-linecap="round" />
+    <line x1="184" y1="398" x2="328" y2="398" stroke="url(#goldGrad)" stroke-width="20" stroke-linecap="round" />
+    <circle cx="338" cy="170" r="40" fill="url(#goldGrad)" stroke="#100F12" stroke-width="10" />
+    <path d="M338 142 V198 M310 170 H366" stroke="#100F12" stroke-width="5" stroke-linecap="round" opacity="0.35" />
+    <rect x="216" y="196" width="42" height="42" rx="7" transform="rotate(-14 237 217)" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFE07A" stroke-opacity="0.6" stroke-width="5" />
+    <path d="M188 128 L193 142 L207 147 L193 152 L188 166 L183 152 L169 147 L183 142 Z" fill="#FFE07A" />
+  </g>
+</svg>

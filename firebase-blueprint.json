@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserBarData": {
+      "title": "UserBarData",
+      "description": "Dados pessoais sincronizados do bar de cada usuário autenticado (ingredientes em casa e drinks favoritos).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID do proprietário do bar."
+        },
+        "pantryIds": {
+          "type": "array",
+          "description": "IDs dos ingredientes marcados em Na minha casa (máx 150)."
+        },
+        "favoriteIds": {
+          "type": "array",
+          "description": "IDs dos drinks salvos em Favoritos (máx 250)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na última atualização."
+        }
+      },
+      "required": ["ownerId", "pantryIds", "favoriteIds", "updatedAt"]
+    },
+    "ShoppingItemDoc": {
+      "title": "ShoppingItemDoc",
+      "description": "Item individual da lista de compras sincronizada do usuário.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ingredientId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["destilados", "frutas", "mixers", "despensa"]
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "array",
+          "description": "Nomes das receitas de origem (máx 10)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "category", "quantity", "unit", "checked", "sources", "updatedAt"]
+    },
+    "PartyMenu": {
+      "title": "PartyMenu",
+      "description": "Cardápio compartilhável da festa criado pelo anfitrião (sem PII). Leitura pública por link exato.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "drinkIds": {
+          "type": "array",
+          "description": "IDs dos drinks selecionados para a festa (1 a 40)."
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "hostName", "title", "note", "drinkIds", "active", "createdAt", "updatedAt"]
+    },
+    "PartyMenuPick": {
+      "title": "PartyMenuPick",
+      "description": "Escolha/voto de um convidado identificado pelo nome em um cardápio da festa (sem conta Google e sem PII).",
+      "type": "object",
+      "properties": {
+        "guestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "drinkIds": {
+          "type": "array",
+          "description": "IDs dos drinks escolhidos pelo convidado (máx 15)."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["guestId", "guestName", "drinkIds", "note", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/data/{docId}": {
+      "schema": { "$ref": "UserBarData" },
+      "description": "Armazena pantryIds e favoriteIds do usuário autenticado (docId='bar')."
+    },
+    "/users/{userId}/shoppingItems/{itemId}": {
+      "schema": { "$ref": "ShoppingItemDoc" },
+      "description": "Itens individuais da lista de compras sincronizada do usuário autenticado."
+    },
+    "/partyMenus/{menuId}": {
+      "schema": { "$ref": "PartyMenu" },
+      "description": "Cardápio compartilhável da festa criado por um anfitrião autenticado."
+    },
+    "/partyMenus/{menuId}/picks/{guestId}": {
+      "schema": { "$ref": "PartyMenuPick" },
+      "description": "Votos/escolhas de drinks enviados por convidados apenas com nome em um cardápio ativo."
+    }
+  }
+}

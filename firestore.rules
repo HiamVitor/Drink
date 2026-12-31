@@ -1,0 +1,226 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Global Primitives ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringListBounded(val, minLen, maxLen) {
+      return val is list
+        && val.size() >= minLen
+        && val.size() <= maxLen
+        && (val.size() == 0 || val[0] is string);
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidUserBarData(data, userId) {
+      return data.keys().hasAll(['ownerId', 'pantryIds', 'favoriteIds', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'pantryIds', 'favoriteIds', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isStringListBounded(data.pantryIds, 0, 150)
+        && isStringListBounded(data.favoriteIds, 0, 250)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShoppingItem(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'category', 'quantity', 'unit', 'checked', 'sources', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'ingredientId', 'name', 'category', 'quantity', 'unit', 'checked', 'sources', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && (!('ingredientId' in data) || (data.ingredientId is string && data.ingredientId.size() <= 80 && data.ingredientId.matches('^[a-zA-Z0-9_\\-]*$')))
+        && isStringBounded(data.name, 1, 120)
+        && data.category in ['destilados', 'frutas', 'mixers', 'despensa']
+        && data.quantity is number
+        && data.quantity > 0
+        && data.quantity <= 10000
+        && isStringBounded(data.unit, 1, 30)
+        && data.checked is bool
+        && isStringListBounded(data.sources, 0, 10)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPartyMenu(data) {
+      return data.keys().hasAll(['ownerId', 'hostName', 'title', 'note', 'drinkIds', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'hostName', 'title', 'note', 'drinkIds', 'active', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && isStringBounded(data.hostName, 1, 60)
+        && isStringBounded(data.title, 1, 80)
+        && isStringBounded(data.note, 0, 240)
+        && isStringListBounded(data.drinkIds, 1, 40)
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPartyMenuPick(data, guestId) {
+      return data.keys().hasAll(['guestId', 'guestName', 'drinkIds', 'note', 'updatedAt'])
+        && data.keys().hasOnly(['guestId', 'guestName', 'drinkIds', 'note', 'updatedAt'])
+        && isValidId(data.guestId)
+        && data.guestId == guestId
+        && guestId.size() >= 12
+        && isStringBounded(data.guestName, 1, 60)
+        && isStringListBounded(data.drinkIds, 0, 15)
+        && isStringBounded(data.note, 0, 140)
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------- /users/{userId}/data/{docId} ----------
+    match /users/{userId}/data/{docId} {
+      allow get: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(docId)
+        && request.auth.uid == userId;
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && docId == 'bar'
+        && request.auth.uid == userId
+        && isValidUserBarData(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && docId == 'bar'
+        && request.auth.uid == userId
+        && isValidUserBarData(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['pantryIds', 'favoriteIds', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && docId == 'bar'
+        && request.auth.uid == userId;
+    }
+
+    // ---------- /users/{userId}/shoppingItems/{itemId} ----------
+    match /users/{userId}/shoppingItems/{itemId} {
+      allow get: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(itemId)
+        && request.auth.uid == userId;
+
+      allow list: if isVerifiedUser()
+        && resource.data.ownerId == request.auth.uid
+        && userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(itemId)
+        && request.auth.uid == userId
+        && isValidShoppingItem(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(itemId)
+        && request.auth.uid == userId
+        && isValidShoppingItem(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ingredientId', 'name', 'category', 'quantity', 'unit', 'checked', 'sources', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(itemId)
+        && request.auth.uid == userId;
+    }
+
+    // ---------- /partyMenus/{menuId} ----------
+    match /partyMenus/{menuId} {
+      allow get: if isValidId(menuId)
+        && (existing().active == true || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+
+      allow list: if isVerifiedUser()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(menuId)
+        && isValidPartyMenu(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(menuId)
+        && isValidPartyMenu(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['hostName', 'title', 'note', 'drinkIds', 'active', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(menuId)
+        && existing().ownerId == request.auth.uid;
+
+      // ---------- /partyMenus/{menuId}/picks/{guestId} ----------
+      match /picks/{guestId} {
+        allow get: if isValidId(menuId)
+          && isValidId(guestId)
+          && (
+            (exists(/databases/$(database)/documents/partyMenus/$(menuId)) && get(/databases/$(database)/documents/partyMenus/$(menuId)).data.active == true)
+            || (isVerifiedUser() && get(/databases/$(database)/documents/partyMenus/$(menuId)).data.ownerId == request.auth.uid)
+          );
+
+        allow list: if isValidId(menuId)
+          && (
+            (exists(/databases/$(database)/documents/partyMenus/$(menuId)) && get(/databases/$(database)/documents/partyMenus/$(menuId)).data.active == true)
+            || (isVerifiedUser() && get(/databases/$(database)/documents/partyMenus/$(menuId)).data.ownerId == request.auth.uid)
+          );
+
+        allow create: if isValidId(menuId)
+          && isValidId(guestId)
+          && isValidPartyMenuPick(incoming(), guestId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/partyMenus/$(menuId))
+          && get(/databases/$(database)/documents/partyMenus/$(menuId)).data.active == true;
+
+        allow update: if isValidId(menuId)
+          && isValidId(guestId)
+          && isValidPartyMenuPick(incoming(), guestId)
+          && incoming().guestId == existing().guestId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['guestName', 'drinkIds', 'note', 'updatedAt'])
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/partyMenus/$(menuId))
+          && get(/databases/$(database)/documents/partyMenus/$(menuId)).data.active == true;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(menuId)
+          && isValidId(guestId)
+          && get(/databases/$(database)/documents/partyMenus/$(menuId)).data.ownerId == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Copa & Gelo",
+  "description": "Guia de drinks com e sem álcool com receitas passo a passo, filtro por ingredientes de casa, modo noturno para festas e lista de compras integrada.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
