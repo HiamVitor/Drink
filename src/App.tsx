@@ -179,17 +179,26 @@ export default function App() {
 
     let es: EventSource | null = null;
     if (typeof EventSource !== 'undefined') {
-      es = new EventSource('/api/menu/availability/stream');
-      es.addEventListener('availability', (evt) => {
-        try {
-          const parsed = JSON.parse((evt as MessageEvent).data) as AvailabilityState;
-          if (parsed && Array.isArray(parsed.soldOutDrinkIds)) {
-            setAvailability(parsed);
+      try {
+        es = new EventSource('/api/menu/availability/stream');
+        es.addEventListener('availability', (evt) => {
+          try {
+            const parsed = JSON.parse((evt as MessageEvent).data) as AvailabilityState;
+            if (parsed && Array.isArray(parsed.soldOutDrinkIds)) {
+              setAvailability(parsed);
+            }
+          } catch {
+            // ignore malformed SSE
           }
-        } catch {
-          // ignore malformed SSE
-        }
-      });
+        });
+        es.onerror = () => {
+          // Stop retry loop on static hosts (e.g. GitHub Pages) where /api/* does not exist
+          es?.close();
+          es = null;
+        };
+      } catch {
+        es = null;
+      }
     }
 
     return () => {
@@ -240,7 +249,7 @@ export default function App() {
         try {
           new Notification('Novo pedido — Drinks', {
             body: summary,
-            icon: '/pwa-192x192.png',
+            icon: './pwa-192x192.png',
           });
         } catch {
           // Ignore notification errors in restricted iframes

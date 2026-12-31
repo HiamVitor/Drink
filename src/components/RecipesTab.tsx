@@ -280,7 +280,7 @@ export function RecipesTab({
           <div className="relative w-full aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[380px] rounded-xl overflow-hidden bg-[#19191E]">
             {!heroImageFailed ? (
               <img
-                src="/src/assets/images/hero_cocktail_bar_1798573700345.jpg"
+                src="./src/assets/images/hero_cocktail_bar_1798573700345.jpg"
                 alt="Negroni clássico e spritz de hibisco sem álcool lado a lado em um balcão de bar"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImageFailed(true)}

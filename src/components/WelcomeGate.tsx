@@ -223,7 +223,7 @@ export function WelcomeGate({
             <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-[#19191E]">
               {!imageFailed ? (
                 <img
-                  src="/src/assets/images/hero_cocktail_bar_1798573700345.jpg"
+                  src="./src/assets/images/hero_cocktail_bar_1798573700345.jpg"
                   alt="Drinks artesanais com e sem álcool preparados no balcão"
                   referrerPolicy="no-referrer"
                   onError={() => setImageFailed(true)}
