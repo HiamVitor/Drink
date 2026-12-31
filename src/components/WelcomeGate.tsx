@@ -4,6 +4,7 @@ import { Lock, Moon, ShieldCheck, Sun } from 'lucide-react';
 interface WelcomeGateProps {
   adminName: string;
   adminConfigured: boolean;
+  adminServerOffline?: boolean;
   adminBusy: boolean;
   adminError: string | null;
   isPartyMode: boolean;
@@ -25,6 +26,7 @@ function normalizePersonName(value: string): string {
 export function WelcomeGate({
   adminName,
   adminConfigured,
+  adminServerOffline = false,
   adminBusy,
   adminError,
   isPartyMode,
@@ -55,7 +57,7 @@ export function WelcomeGate({
       return;
     }
 
-    if (isAdminMatch) {
+    if (isAdminMatch && !adminServerOffline) {
       const trimmedPass = passcode.trim();
       if (trimmedPass.length < 4) {
         setLocalError('Digite a senha de administrador.');
@@ -150,7 +152,19 @@ export function WelcomeGate({
               </div>
 
               {/* Password field appears automatically when administrator name is identified */}
-              {isAdminMatch && (
+              {isAdminMatch && adminServerOffline && (
+                <div className="space-y-1.5 pt-2 border-t border-[#ECEAE3] dark:border-[#24242E]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#9B111E] dark:text-[#F2C138]">
+                    <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Painel de administrador indisponível aqui</span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#524F49] dark:text-[#B5B1A8]">
+                    A validação da senha e os pedidos ao vivo exigem o servidor ativo e não funcionam no GitHub Pages. Abra o link publicado com servidor para entrar como {adminName}, ou continue abaixo para ver o cardápio.
+                  </p>
+                </div>
+              )}
+
+              {isAdminMatch && !adminServerOffline && (
                 <div className="space-y-2 pt-2 border-t border-[#ECEAE3] dark:border-[#24242E]">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#9B111E] dark:text-[#F2C138]">
                     {adminConfigured ? (
@@ -210,9 +224,11 @@ export function WelcomeGate({
                 {adminBusy
                   ? 'Verificando...'
                   : isAdminMatch
-                    ? adminConfigured
-                      ? 'Entrar como administrador'
-                      : 'Salvar senha e entrar'
+                    ? adminServerOffline
+                      ? 'Ver cardápio'
+                      : adminConfigured
+                        ? 'Entrar como administrador'
+                        : 'Salvar senha e entrar'
                     : 'Entrar'}
               </button>
             </form>

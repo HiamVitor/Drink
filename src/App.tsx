@@ -115,6 +115,7 @@ export default function App() {
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminName, setAdminName] = useState('Hiam Vitor');
   const [adminConfigured, setAdminConfigured] = useState(true);
+  const [adminServerOnline, setAdminServerOnline] = useState<boolean | null>(null);
   const [adminBusy, setAdminBusy] = useState(false);
   const [adminError, setAdminError] = useState<string | null>(null);
   const isAdmin = Boolean(adminToken);
@@ -151,14 +152,24 @@ export default function App() {
   useEffect(() => {
     testConnection();
     fetch('/api/admin/status')
-      .then((res) => (res.ok ? res.json() : null))
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) return null;
+        return res.json();
+      })
       .then((data) => {
-        if (!data) return;
+        if (!data || typeof data.configured !== 'boolean') {
+          setAdminServerOnline(false);
+          return;
+        }
+        setAdminServerOnline(true);
         if (typeof data.adminName === 'string') setAdminName(data.adminName);
-        if (typeof data.configured === 'boolean') setAdminConfigured(data.configured);
+        setAdminConfigured(data.configured);
       })
       .catch(() => {
-        // Offline mode: keep app functional
+        // Offline / static host mode (e.g. GitHub Pages): keep app functional
+        setAdminServerOnline(false);
       });
     const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -513,11 +524,21 @@ export default function App() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ passcode }),
         });
-        const data = await res.json().catch(() => ({}));
+        const contentType = res.headers.get('content-type') || '';
+        const data = contentType.includes('application/json')
+          ? await res.json().catch(() => ({}))
+          : {};
         if (!res.ok) {
-          setAdminError(
-            typeof data.error === 'string' ? data.error : 'Não foi possível validar a senha.'
-          );
+          if (res.status === 404 || !contentType.includes('application/json')) {
+            setAdminServerOnline(false);
+            setAdminError(
+              'O login de administrador precisa do servidor ativo e não funciona no GitHub Pages.'
+            );
+          } else {
+            setAdminError(
+              typeof data.error === 'string' ? data.error : 'Não foi possível validar a senha.'
+            );
+          }
           return false;
         }
         setAdminConfigured(true);
@@ -980,6 +1001,7 @@ export default function App() {
         <WelcomeGate
           adminName={adminName}
           adminConfigured={adminConfigured}
+          adminServerOffline={adminServerOnline === false}
           adminBusy={adminBusy}
           adminError={adminError}
           isPartyMode={isPartyMode}
